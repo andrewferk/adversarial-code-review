@@ -1,0 +1,5 @@
+interface:
+  display_name: "Adversarial Review"
+  short_description: "Argue a draft PR past a reviewer on another model"
+policy:
+  allow_implicit_invocation: false

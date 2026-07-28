@@ -1,0 +1,22 @@
+{
+  "name": "adversarial-code-review",
+  "owner": {
+    "name": "Andrew Ferk",
+    "url": "https://github.com/andrewferk"
+  },
+  "description": "Adversarial cross-model code review as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "adversarial-code-review",
+      "source": "./",
+      "description": "Drive a Cursor-hosted reviewer on a different model through a draft PR until it approves. Same /code-review rubric, independent judge.",
+      "category": "engineering",
+      "keywords": [
+        "code-review",
+        "adversarial",
+        "cursor",
+        "pull-request"
+      ]
+    }
+  ]
+}
