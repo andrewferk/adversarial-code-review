@@ -12,7 +12,9 @@ It runs to completion on its own. You do not babysit it.
 
 ## What it does
 
-**Preflight.** Everything that can fail is checked up front, because a failure inside a background round is a failure you find out about ten minutes late: config present with a reviewer model, you are in a linked worktree rather than the main checkout, branch is clean and pushed and ahead of the merge-base, `cursor-agent` and `gh` are authed, `docs/agents/issue-tracker.md` exists.
+**Preflight.** Everything that can fail is checked up front, because a failure inside a background round is a failure you find out about ten minutes late: config present with a reviewer model, you are in a linked worktree rather than the main checkout, branch is clean and pushed and ahead of the merge-base, `cursor-agent` and `gh` are authed, `docs/agents/issue-tracker.md` exists, and no pull request for this branch is already marked ready.
+
+That last one stops the run rather than asking: a ready PR means a human's turn is already underway, and the loop has exactly one gate. `gh pr ready --undo` and re-run if you meant to keep arguing.
 
 **Draft PR.** Reused if one already exists, created with `gh pr create --draft --fill` otherwise.
 

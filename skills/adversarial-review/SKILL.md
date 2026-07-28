@@ -26,6 +26,7 @@ Fail here, loudly, rather than inside a background round. Check all of these bef
 - **You are in a linked worktree.** `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`. `/implement` is meant to run in one; if this is the main checkout, stop rather than open a pull request from it.
 - **Branch state.** Not the default branch; working tree clean; at least one commit ahead of the merge-base; upstream exists and is pushed (`git status -sb` shows no `ahead`).
 - **Tooling.** `cursor-agent status` reports logged in; `gh auth status` reports authed; `docs/agents/issue-tracker.md` exists — the Spec axis needs it to fetch the ticket.
+- **No pull request is already ready.** `gh pr view --json number,isDraft`. A PR that is already ready for review is a human's turn in progress, and re-opening the argument underneath a human reading it is rude. Stop, and name the remedy: `gh pr ready --undo`, then re-run. This is a stop, not a question — the loop never prompts.
 
 **Done when** every check above has passed, or the skill has stopped with the specific failure named.
 
@@ -41,9 +42,7 @@ Fetch the originating ticket body — the issue referenced in the commits on thi
 
 ## 3. Draft pull request
 
-`gh pr view --json number,isDraft` — reuse the existing PR if there is one. Otherwise `gh pr create --draft --fill`.
-
-If an existing PR is already **ready** rather than draft, say so and ask the user whether to continue; a human may already be reviewing it, and re-opening the argument underneath them is rude.
+Reuse the draft PR preflight already found, or `gh pr create --draft --fill` if there was none.
 
 ## 4. Open the reviewer
 
@@ -121,6 +120,8 @@ Write the ledger JSON to `$RD/ledger.json` in the shape [VERDICT-FORMAT.md](./VE
 Assemble the confirm prompt the same mechanical way, from `CONFIRM-BRIEF.md`, substituting `{{PREVIOUS_HEAD}}` as well, and appending in order: the previous round's `ledger.json` under a `## Ledger` heading, then the spec, then the wire contract. Run `$SCRIPT confirm $BRANCH "$RD/prompt.md" "$RD/report.md"` in the background, on the same resumed chat.
 
 Publish the result as a PR comment exactly as in step 6.
+
+**Done when** the new `$RD` holds `spec.md`, `prompt.md`, and `report.md`, the prompt carries the ledger and a `{{PREVIOUS_HEAD}}` substituted with the sha `sync` printed, and the report is on the PR. A confirm round assembled without the ledger is a fresh review wearing a confirmation's heading.
 
 ## 10. Converge
 
