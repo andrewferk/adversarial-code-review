@@ -66,6 +66,10 @@ init_context() {
 
 branch_slug() { printf '%s' "${1//\//-}"; }
 
+# Deliberately does not `die` — see the note above. It returns non-zero and the
+# caller, running in the top-level shell, is the one that exits.
+branch_head() { git rev-parse --verify "$1^{commit}" 2>/dev/null; }
+
 state_file() { printf '%s/state/%s/%s.json' "$STATE_ROOT" "$REPO_SLUG" "$(branch_slug "$1")"; }
 
 worktree_path() { printf '%s/worktrees/%s/%s' "$STATE_ROOT" "$REPO_SLUG" "$(branch_slug "$1")"; }
@@ -124,7 +128,7 @@ state_put() {
 cmd_init() {
   local branch="$1" wt sha chat
   wt=$(worktree_path "$branch")
-  sha=$(git rev-parse --verify "$branch^{commit}") || die "branch '$branch' does not resolve"
+  sha=$(branch_head "$branch") || die "branch '$branch' does not resolve"
 
   if [ -d "$wt" ]; then
     git -C "$wt" checkout --detach --quiet "$sha" || die "could not reuse reviewer worktree at $wt"
@@ -158,7 +162,7 @@ cmd_sync() {
   require_state "$branch"
   wt=$(state_get "$branch" worktree)
   prev=$(state_get "$branch" head)
-  sha=$(git rev-parse --verify "$branch^{commit}") || die "branch '$branch' does not resolve"
+  sha=$(branch_head "$branch") || die "branch '$branch' does not resolve"
 
   git -C "$wt" checkout --detach --quiet "$sha" || die "could not move reviewer worktree to $sha"
   state_put "$branch" --arg prev "$prev" --arg head "$sha" '.previous_head=$prev | .head=$head'
