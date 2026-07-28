@@ -6,7 +6,7 @@ Configure a repo for [`/adversarial-review`](./adversarial-review.md). Run once 
 /setup-adversarial-review
 ```
 
-It explores the repo, probes whether Cursor can actually see `/code-review`, asks you three questions, and writes `docs/agents/adversarial-review.md`.
+It explores the repo, asks you three questions, probes whether Cursor can actually see `/code-review`, and writes `docs/agents/adversarial-review.md`. The questions come before the probe because the probe runs *as the reviewer model* you pick.
 
 ## Prerequisite
 
@@ -29,6 +29,8 @@ It explores the repo, probes whether Cursor can actually see `/code-review`, ask
 - Still failing → the reviewer's brief falls back to "read and follow this SKILL.md at this path", which works. Setup records which of the two is in play as `code_review_discovery`, so you know rather than guessing.
 
 Setup will not create the symlink when the probe already passes — a redundant symlink makes the skill show up twice in the reviewer's list.
+
+Because the probe runs under the reviewer model you chose, it doubles as a reachability check on that model: a name your account cannot reach fails at setup rather than in round 1 of a real review.
 
 ## The config file
 

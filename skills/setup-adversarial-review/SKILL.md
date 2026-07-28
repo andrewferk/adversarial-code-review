@@ -27,9 +27,24 @@ Three absolute paths, settled here so no round has to resolve them:
 
 **Done when** all three paths exist on disk. A path that does not resolve is a setup failure, not a value to write and hope for.
 
-## 3. Probe the Cursor bridge
+## 3. Ask for the reviewer model
 
-Cursor's headless skill discovery has a history of breaking, and everything downstream assumes it works. So do not reason about it — ask it:
+Ask before probing: the probe runs **as the reviewer model**, so this answer is an input to step 4, not a later detail.
+
+One question, and it has **no default** — the loop is worthless if the reviewer shares a training distribution with the implementer, and only the user knows what they implement with.
+
+Run `cursor-agent models` and present the options grouped by family, saying plainly: *pick a family different from the model that writes the code here.* If the user implements with Claude, that means a GPT, Gemini, Grok, or Composer model, and vice versa.
+
+Then two questions you should lead with the recommended answer, so they can be accepted in a word:
+
+- **Max rounds** — recommended `3`.
+- **Blocking kinds** — recommended `violation, missing, partial, wrong` (everything except `judgement` and `scope-creep`).
+
+**Done when** `$MODEL` holds a model the user picked from the `cursor-agent models` list.
+
+## 4. Probe the Cursor bridge
+
+Cursor's headless skill discovery has a history of breaking, and everything downstream assumes it works. So do not reason about it — ask it, as the model that will actually be doing the reviewing:
 
 ```bash
 cursor-agent -p --force --output-format json --model "$MODEL" \
@@ -41,20 +56,11 @@ Run it from a scratch directory, not this repo, so nothing is written here. Read
 - It names **Standards and Spec** → discovery works. Set `code_review_discovery: skill`.
 - It cannot see the skill, or sees a *different* `code-review` → bridge it: symlink `~/.agents/skills/code-review` to the marketplace checkout resolved in step 2, then **re-run the probe**. If it now works, set `skill`; if it still does not, set `fallback` and tell the user plainly that the reviewer will be reading the SKILL.md by path — which works, but is worth knowing.
 
+Running the probe under `$MODEL` earns a second check for free: a model name the account cannot reach fails here, at setup, rather than in round 1 of a real review. Treat that failure as a bad answer to step 3 and ask again.
+
 Do not create the symlink when the probe already passes. Cursor discovers plugin skills on its own, and a redundant symlink shows the skill up twice in the reviewer's list.
 
 **Done when** `code_review_discovery` is set from an actual probe result, never from an assumption.
-
-## 4. Ask for the reviewer model
-
-One question, and it has **no default** — the loop is worthless if the reviewer shares a training distribution with the implementer, and only the user knows what they implement with.
-
-Run `cursor-agent models` and present the options grouped by family, saying plainly: *pick a family different from the model that writes the code here.* If the user implements with Claude, that means a GPT, Gemini, Grok, or Composer model, and vice versa.
-
-Then two questions you should lead with the recommended answer, so they can be accepted in a word:
-
-- **Max rounds** — recommended `3`.
-- **Blocking kinds** — recommended `violation, missing, partial, wrong` (everything except `judgement` and `scope-creep`).
 
 ## 5. Confirm and write
 
