@@ -1,0 +1,21 @@
+{
+  "name": "adversarial-code-review",
+  "version": "0.1.0",
+  "description": "Adversarial cross-model code review. Claude Code drives the loop; a Cursor-hosted reviewer on a different model runs the same /code-review skill against a frozen worktree and argues back through PR comments until both agree.",
+  "author": {
+    "name": "Andrew Ferk"
+  },
+  "repository": "https://github.com/andrewferk/adversarial-code-review",
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "adversarial",
+    "cursor",
+    "pull-request",
+    "engineering"
+  ],
+  "skills": [
+    "./skills/adversarial-review",
+    "./skills/setup-adversarial-review"
+  ]
+}

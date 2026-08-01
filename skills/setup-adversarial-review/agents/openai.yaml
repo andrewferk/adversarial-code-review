@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Adversarial Review"
+  short_description: "Configure this repo for the adversarial review loop"
+policy:
+  allow_implicit_invocation: false
